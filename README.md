@@ -1,3 +1,17 @@
+## 🎥 Project Execution Demo
+
+Watch our YouTube video to see the **DNA Sequence Alignment & Phylogenetic Analysis Toolkit** in action.
+
+▶️ **[Watch the Full Project Demonstration on YouTube](https://youtu.be/mr_QSKjjYQw)**
+
+The video demonstrates the installation, project execution, implemented algorithms, and generated results.
+
+**Developed by:**
+- HAMZA RASMI
+- MOUHSSINE EL IDRISSI
+- YOUSSEF DKHYSSY
+
+
 # DNA Sequence Alignment & Phylogenetic Analysis Toolkit
 
 **Algorithmic Engineering Project 5 — Python implementation**  
