@@ -137,6 +137,3 @@ Let `n` and `m` be the two sequence lengths, `S` the number of species, `k` the 
 
 The benchmark records incremental process RSS sampled during each algorithm call. The full 10,000-base Needleman–Wunsch score table uses a compact 32-bit integer matrix. Hirschberg computes one-dimensional rows and returns an alignment in linear DP workspace. Both methods have theoretical `O(nm)` time; the measured timing also reflects implementation details. In this project, Hirschberg's row recurrence has a NumPy-vectorized fast path, so observed timing is not a pure comparison of theoretical constants.
 
-## 9. GitHub publication
-
-The GitHub repository must be created by a group member because it must belong to the team's GitHub account. Once created, add the actual repository URL to the report and README before submission. Step-by-step commands are provided in `GITHUB_GUIDE.md`.
