@@ -1,0 +1,23 @@
+$ python run.py demo --data data --out results/demo
+
+[1] FASTA / ALIGNMENT
+Species loaded: 10
+Needleman-Wunsch score: 812
+Hirschberg score:       812
+Normalized distance:   0.0674
+LCS length:             430
+
+[2] PHYLOGENETIC MST
+MST edges: 9 (expected S-1 = 9)
+Total p-distance: 0.8041
+DOT exported: results/demo/phylogeny_tree.dot
+
+[3] GREEDY ASSEMBLY
+Reads merged: 4
+Assembly length: 180 bases
+
+[4] HUFFMAN ARCHIVER
+Bits/base: 2.00
+FASTA round-trip: PASS
+
+All demo modules completed successfully.

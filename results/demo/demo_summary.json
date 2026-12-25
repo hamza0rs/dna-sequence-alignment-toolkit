@@ -1,0 +1,91 @@
+{
+  "species_count": 10,
+  "sequence_lengths": {
+    "Species_01_rate_02pct": 447,
+    "Species_02_rate_05pct": 458,
+    "Species_03_rate_15pct": 452,
+    "Species_04_rate_02pct": 451,
+    "Species_05_rate_05pct": 446,
+    "Species_06_rate_15pct": 460,
+    "Species_07_rate_02pct": 453,
+    "Species_08_rate_05pct": 447,
+    "Species_09_rate_15pct": 449,
+    "Species_10_rate_02pct": 452
+  },
+  "pairwise_alignment": {
+    "pair": [
+      "Species_01_rate_02pct",
+      "Species_02_rate_05pct"
+    ],
+    "needleman_wunsch_score": 812,
+    "hirschberg_score": 812,
+    "normalized_distance": 0.06739130434782609,
+    "lcs_length": 430,
+    "lcs_preview": "AGACTTTCAAAGATATGCTGGTAGAGGGCGGTTATATTTGTTACAATTCTCATTGTGTTTCGGAACTTGCGTTTAGGATG"
+  },
+  "phylogeny": {
+    "mst_edges": 9,
+    "total_distance": 0.8040806820201903,
+    "edges": [
+      {
+        "from": "Species_01_rate_02pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.03524229074889868
+      },
+      {
+        "from": "Species_04_rate_02pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.037037037037037035
+      },
+      {
+        "from": "Species_07_rate_02pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.04139433551198257
+      },
+      {
+        "from": "Species_01_rate_02pct",
+        "to": "Species_02_rate_05pct",
+        "distance": 0.06739130434782609
+      },
+      {
+        "from": "Species_08_rate_05pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.06956521739130435
+      },
+      {
+        "from": "Species_04_rate_02pct",
+        "to": "Species_05_rate_05pct",
+        "distance": 0.08043478260869565
+      },
+      {
+        "from": "Species_06_rate_15pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.14644351464435146
+      },
+      {
+        "from": "Species_09_rate_15pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.16025641025641027
+      },
+      {
+        "from": "Species_03_rate_15pct",
+        "to": "Species_10_rate_02pct",
+        "distance": 0.16631578947368422
+      }
+    ]
+  },
+  "assembly": {
+    "input_reads": 4,
+    "merge_steps": 3,
+    "assembled_length": 180
+  },
+  "huffman": {
+    "total_bases": 4515,
+    "encoded_bits": 9030,
+    "bits_per_base": 2.0,
+    "two_bit_baseline": 9030,
+    "payload_saving_percent": 0.0,
+    "archive_bytes": 1579
+  },
+  "roundtrip_verified": true
+}

@@ -1,0 +1,17 @@
+test_empty_sequence (test_toolkit.AlignmentTests.test_empty_sequence) ... ok
+test_hirschberg_matches_full_dp_random (test_toolkit.AlignmentTests.test_hirschberg_matches_full_dp_random) ... ok
+test_known_alignment_score (test_toolkit.AlignmentTests.test_known_alignment_score) ... ok
+test_lcs (test_toolkit.AlignmentTests.test_lcs) ... ok
+test_invalid_alphabet (test_toolkit.FastaTests.test_invalid_alphabet) ... ok
+test_multiline_fasta (test_toolkit.FastaTests.test_multiline_fasta) ... ok
+test_write_and_read (test_toolkit.FastaTests.test_write_and_read) ... ok
+test_greedy_assembly_overlap (test_toolkit.OtherAlgorithmsTests.test_greedy_assembly_overlap) ... ok
+test_huffman_roundtrip (test_toolkit.OtherAlgorithmsTests.test_huffman_roundtrip) ... ok
+test_mst_has_s_minus_one_edges (test_toolkit.OtherAlgorithmsTests.test_mst_has_s_minus_one_edges) ... ok
+test_mutation_determinism (test_toolkit.OtherAlgorithmsTests.test_mutation_determinism) ... ok
+test_simulator_species_count (test_toolkit.OtherAlgorithmsTests.test_simulator_species_count) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.035s
+
+OK

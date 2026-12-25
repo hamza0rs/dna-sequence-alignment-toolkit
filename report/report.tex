@@ -1,0 +1,337 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{setspace}
+
+\definecolor{gris}{gray}{0.35}
+\definecolor{grisclair}{gray}{0.93}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdfauthor={HAMZA RASMI; MOUHSSINE EL IDRISSI; YOUSSEF DKHYSSY},pdftitle={DNA Sequence Alignment and Phylogenetic Analysis Toolkit}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small DNA Sequence Analysis Toolkit}
+\rhead{\small Algorithms \& Complexity}
+\cfoot{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\lstset{basicstyle=\ttfamily\small,keywordstyle=\bfseries,commentstyle=\itshape\color{gris},showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{black},backgroundcolor=\color{grisclair},columns=fullflexible,keepspaces=true,aboveskip=6pt,belowskip=6pt}
+\graphicspath{{../results/}{../results/benchmarks/}}
+
+\begin{document}
+
+% ----------------------------- COVER ---------------------------------
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.6cm}
+{\large\bfseries UNIVERSITÉ HASSAN II DE CASABLANCA}\par
+\vspace{0.15cm}
+{\normalsize École Nationale Supérieure d'Électricité et de Mécanique (ENSEM)}\par
+{\normalsize Département Maths--Informatique -- Filière GLD, 2\textsuperscript{e} année}\par
+\vspace{1.0cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.8cm}
+{\Large\bfseries ALGORITHMIC ENGINEERING PROJECT 5}\par
+\vspace{0.4cm}
+{\huge\bfseries DNA Sequence Alignment\\[2pt] \& Phylogenetic Analysis Toolkit}\par
+\vspace{0.45cm}
+{\large Implémentation Python : programmation dynamique, diviser pour régner, graphes et algorithmes gloutons}\par
+\vspace{0.8cm}
+\rule{\textwidth}{0.7pt}\par
+\vspace{1.1cm}
+\begin{minipage}{0.78\textwidth}
+\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{>{\bfseries}p{4.0cm}p{7.4cm}}
+Membres du groupe & HAMZA RASMI\\
+                  & MOUHSSINE EL IDRISSI\\
+                  & YOUSSEF DKHYSSY\\
+\end{tabular}
+\end{minipage}
+\vspace{0.8cm}
+
+\textbf{Module :} Algorithms \& Complexity\\
+\textbf{Enseignant :} Pr. Khalid BOUKHDIR\\[0.5cm]
+\textbf{Langage :} Python 3\\
+\textbf{Livrables :} code source, jeux de données, tests, rapport et support de présentation\\[1.0cm]
+\vfill
+\textbf{Année universitaire 2026--2027}\\
+\textbf{Date limite indiquée dans la spécification : vendredi 25 décembre 2026}
+\vspace*{0.6cm}
+\end{center}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\section{Introduction et idée générale}
+
+Les séquences d'ADN sont des chaînes composées des quatre bases \texttt{A}, \texttt{C}, \texttt{G} et \texttt{T}. Une mutation peut remplacer une base, en insérer une nouvelle ou en supprimer une. Lorsqu'on compare deux espèces, il faut donc tenir compte des correspondances, des substitutions et des décalages dus aux insertions ou suppressions.
+
+L'objectif du projet est de réaliser un \textit{Bioinformatics Sequence Analysis Toolkit}. Le programme lit des fichiers FASTA, compare les séquences, estime leur distance génétique, construit un arbre phylogénétique approché, assemble des fragments qui se chevauchent et compresse les données ADN sans perte. La fiche du projet demande notamment Needleman--Wunsch, Hirschberg, LCS, un arbre couvrant minimal (MST), un assemblage glouton et le codage de Huffman.
+
+\textbf{L'idée à retenir :} les algorithmes d'alignement transforment des séquences en mesures de similarité ; ces mesures deviennent les poids d'un graphe complet ; un MST relie ensuite les espèces en privilégiant les relations les plus proches. Les deux autres branches du toolkit traitent des fragments ADN et de leur stockage.
+
+\section{Spécification et architecture}
+
+Le développement suit les exigences de Project 5 : parseur FASTA multi-séquences, alphabet validé, score configurable, affichage des alignements par blocs de 60 caractères, simulation d'une famille de dix espèces et mesure de la mémoire. Les paramètres par défaut sont :
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Correspondance (match) & $+2$\\
+Substitution (mismatch) & $-1$\\
+Insertion/suppression (gap) & $-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+L'application est divisée en modules indépendants. Le schéma suivant résume le flux d'exécution :
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.75cm and 0.7cm,
+  block/.style={draw,very thick,rounded corners=2pt,align=center,minimum width=3.3cm,minimum height=0.85cm,font=\small},
+  arrow/.style={-{Latex[length=2mm]},thick}
+]
+\node[block] (fasta) {Lecture et validation\\FASTA};
+\node[block,right=of fasta] (align) {LCS et alignement\\Needleman--Wunsch};
+\node[block,right=of align] (hirsch) {Alignement exact\\Hirschberg};
+\node[block,below=of align] (dist) {Distances génétiques\\matrice $S\times S$};
+\node[block,below=of dist] (mst) {Kruskal + Union--Find\\arbre phylogénétique};
+\node[block,left=of dist] (assembly) {Fragments ADN\\assemblage glouton};
+\node[block,right=of dist] (huff) {Archive FASTA\\Huffman sans perte};
+\draw[arrow] (fasta)--(align);
+\draw[arrow] (align)--(hirsch);
+\draw[arrow] (align)--(dist);
+\draw[arrow] (hirsch)--(dist);
+\draw[arrow] (dist)--(mst);
+\draw[arrow] (fasta)--(assembly);
+\draw[arrow] (fasta)--(huff);
+\end{tikzpicture}
+\caption{Organisation fonctionnelle du toolkit.}
+\end{figure}
+
+\section{Méthodes algorithmiques}
+
+\subsection{Lecture FASTA et simulation de mutations}
+
+Le parseur lit les en-têtes qui commencent par \texttt{>}, concatène les lignes de séquence, supprime les espaces superflus et convertit les bases en majuscules. Il rejette une séquence vide ou contenant un symbole extérieur à l'alphabet \{$A,C,G,T$\}. Le programme inclut un générateur reproductible : une séquence ancestrale est créée, puis dix descendants sont produits avec des taux de mutation de 2\%, 5\% et 15\%. Chaque événement sélectionné est réparti entre substitution, insertion ou suppression.
+
+\subsection{LCS et Needleman--Wunsch}
+
+La plus longue sous-séquence commune (LCS) identifie une suite de bases conservée dans le même ordre, sans imposer que les positions soient contiguës. Sa récurrence est :
+\[
+L[i,j]=\begin{cases}
+L[i-1,j-1]+1 & \text{si } A_i=B_j,\\
+\max(L[i-1,j],L[i,j-1]) & \text{sinon.}
+\end{cases}
+\]
+
+Needleman--Wunsch réalise un alignement global. La première ligne et la première colonne sont initialisées par des pénalités de gap, puis :
+\[
+D[i,j]=\max\left\{
+\begin{array}{l}
+D[i-1,j-1]+s(A_i,B_j),\\
+D[i-1,j]+g,\\
+D[i,j-1]+g
+\end{array}\right.\,.
+\]
+Le retour arrière reconstruit les deux chaînes alignées. L'affichage utilise \texttt{|} pour une correspondance, \texttt{.} pour une substitution et \texttt{-} pour un gap.
+
+La distance utilisée pour le graphe est la \textbf{p-distance normalisée} :
+\[
+d(A,B)=\frac{N_{\text{mismatch}}+N_{\text{gap}}}{N_{\text{colonnes alignées}}}.
+\]
+Elle se situe entre 0 et 1. Il s'agit d'une mesure simple basée sur l'alignement, et non d'un modèle évolutif corrigé pour les substitutions multiples.
+
+\subsection{Hirschberg : même optimum, mémoire linéaire}
+
+Une matrice complète de Needleman--Wunsch occupe $O(nm)$ mémoire. Hirschberg conserve le même score optimal, mais calcule uniquement la dernière ligne de la matrice à chaque étape. La séquence $A$ est coupée en son milieu. Deux calculs de lignes donnent les scores du préfixe et du suffixe, puis la position $q$ de coupure dans $B$ est choisie par :
+\[
+q=\arg\max_{0\le j\le m}\bigl(F[j]+R[m-j]\bigr).
+\]
+L'algorithme aligne récursivement les deux sous-problèmes. Le toolkit garde la séquence la plus courte sur l'axe des lignes afin de limiter l'espace auxiliaire à $O(\min(n,m))$, hors stockage des chaînes de sortie. Le calcul d'une ligne dispose d'un chemin vectorisé NumPy ; la version conceptuelle reste une programmation dynamique sur deux lignes.
+
+\subsection{Arbre phylogénétique par MST}
+
+Pour $S$ espèces, le programme calcule les $S(S-1)/2$ distances deux à deux et forme un graphe complet non orienté. Chaque sommet représente une espèce et chaque arête porte une p-distance. Kruskal trie les arêtes par poids croissant et utilise une structure Union--Find avec compression de chemin et union par rang. Une arête est retenue seulement si elle relie deux composantes distinctes. Pour $S$ espèces, l'arbre obtenu doit contenir exactement $S-1$ arêtes.
+
+Le programme exporte à la fois une liste d'adjacence et un fichier Graphviz \texttt{.dot}. Le MST donne une approximation de la structure de proximité ; il ne constitue pas, à lui seul, une reconstruction évolutive probabiliste ou enracinée.
+
+\subsection{Assemblage glouton des lectures}
+
+Pour deux fragments $X$ et $Y$, le chevauchement est la plus longue portion qui forme simultanément un suffixe de $X$ et un préfixe de $Y$. L'algorithme choisit le couple orienté de chevauchement maximal, fusionne les fragments, puis met à jour les candidats avec le nouveau contig. Une file de priorité évite de rescanner tous les couples à chaque fusion. Les chevauchements sont limités à la longueur maximale d'une lecture d'origine. Pour $k$ lectures et une longueur maximale $L$, le coût visé est $O(k^2L+k^2\log k)$ avec une file de priorité de taille $O(k^2)$.
+
+Cette stratégie est gloutonne : elle choisit localement le meilleur chevauchement et ne garantit pas le plus court superstring global.
+
+\subsection{Compression sans perte par Huffman}
+
+Le compresseur calcule les fréquences des quatre symboles, construit un arbre binaire avec une file de priorité min, puis attribue des codes préfixes. Les bits sont empaquetés en octets. L'archive \texttt{.dnahuf} contient les en-têtes FASTA, les longueurs, le dictionnaire de codes et le payload binaire. La décompression reconstitue les séquences et leurs en-têtes, puis le programme vérifie l'égalité avec l'entrée.
+
+Le ratio est présenté en bits par base. Une distribution presque uniforme des quatre bases peut conduire à 2 bits/base, soit le même coût théorique qu'un codage fixe sur quatre symboles. Huffman est sans perte, mais le gain dépend donc de la distribution des bases et des métadonnées d'archive.
+
+\section{Réalisation Python et validation}
+
+Le projet est exécutable en ligne de commande. Les principales responsabilités sont séparées comme suit :
+\begin{itemize}
+  \item \texttt{fasta.py} et \texttt{mutations.py} : données d'entrée et génération des espèces ;
+  \item \texttt{alignment.py} et \texttt{hirschberg.py} : LCS et alignements globaux ;
+  \item \texttt{phylogeny.py} : matrice des distances, Union--Find et Kruskal ;
+  \item \texttt{assembly.py} et \texttt{compression.py} : assemblage et archive Huffman ;
+  \item \texttt{benchmarking.py}, \texttt{demo.py} et \texttt{cli.py} : mesures, démonstration complète et commandes.
+\end{itemize}
+
+Les tests automatisés couvrent le parsing FASTA, l'alphabet ADN, la reconstruction LCS, l'égalité des scores Needleman--Wunsch/Hirschberg, les séquences vides, la reproductibilité du simulateur, l'assemblage, le round-trip Huffman et le nombre d'arêtes du MST. Le résultat obtenu est \textbf{12 tests réussis sur 12}.
+
+\begin{lstlisting}[language=bash,caption={Commandes d'installation, de test et de démonstration.}]
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python run.py demo --data data --out results/demo
+python run.py benchmark --lengths 500 1000 2000 5000 10000
+\end{lstlisting}
+
+\section{Résultats expérimentaux}
+
+\subsection{Exécution intégrée}
+
+Le jeu de démonstration comprend dix espèces synthétiques, de longueurs comprises entre 446 et 460 bases, ainsi que quatre lectures chevauchantes. Pour la première paire d'espèces, Needleman--Wunsch et Hirschberg renvoient tous les deux le score optimal 812. La distance normalisée vaut 0,0674 et la LCS a une longueur de 430 bases. Le MST contient 9 arêtes, conformément à $S-1$, pour un poids total de 0,8041. Les quatre lectures sont assemblées en une séquence de 180 bases.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{phylogeny_mst.png}
+\caption{Arbre couvrant minimal calculé à partir des p-distances. Les sommets S01 à S10 correspondent aux dix entrées du fichier FASTA.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Résumé de la démonstration intégrée.}
+\begin{tabular}{lr}
+\toprule
+Indicateur & Résultat\\
+\midrule
+Espèces traitées & 10\\
+Arêtes du MST & 9\\
+Poids total du MST & 0,8041\\
+Score NW / score Hirschberg & 812 / 812\\
+Distance de la paire affichée & 0,0674\\
+Longueur LCS de la paire & 430\\
+Lectures assemblées & 4\\
+Longueur du contig final & 180 bases\\
+Huffman & 2,00 bits/base\\
+Vérification décompression & Réussie\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur ce jeu synthétique, la fréquence des bases est suffisamment équilibrée pour que Huffman produise 2 bits/base. Le round-trip FASTA est néanmoins vérifié sans perte.
+
+\subsection{Temps d'exécution et mémoire}
+
+Les deux méthodes ont été exécutées sur des paires de séquences de longueur 500, 1\,000, 2\,000, 5\,000 et 10\,000 bases. Les mesures de mémoire sont des augmentations de RSS du processus, échantillonnées pendant l'appel de chaque algorithme. Les résultats peuvent varier selon la machine, l'interpréteur et les bibliothèques installées.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{runtime_comparison.png}
+\caption{Temps d'exécution mesuré pour les deux implémentations.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{memory_comparison.png}
+\caption{Augmentation du RSS mesurée pendant chaque exécution.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mesures de temps et de mémoire sur les cinq tailles demandées.}
+\begin{tabular}{r r r r r}
+\toprule
+Longueur & Temps NW (s) & Temps Hirschberg (s) & Mémoire NW (MB) & Mémoire Hirschberg (MB)\\
+\midrule
+500    & 0,063 & 0,065 & 1,01  & 0,10\\
+1\,000 & 0,251 & 0,152 & 2,98  & 0,01\\
+2\,000 & 1,131 & 0,343 & 11,59 & 0,03\\
+5\,000 & 7,654 & 1,361 & 83,47 & 0,17\\
+10\,000& 26,606& 3,469 & 383,14& 0,47\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les mesures de mémoire illustrent la différence attendue : le tableau complet de Needleman--Wunsch augmente rapidement avec le produit $nm$, alors que Hirschberg ne conserve que des lignes de taille proportionnelle à la plus courte séquence, hors sortie. À 10\,000 bases, l'augmentation RSS mesurée est d'environ 383 MB pour la matrice 2D contre 0,47 MB pour Hirschberg dans cette exécution.
+
+Les deux algorithmes ont une complexité théorique en temps de $O(nm)$. Les temps observés ne signifient donc pas qu'Hirschberg est intrinsèquement plus rapide : l'implémentation Hirschberg utilise une mise à jour de ligne vectorisée avec NumPy, alors que la matrice 2D est calculée par boucles Python. La comparaison de mémoire est la conclusion principale de cette expérience.
+
+\section{Analyse de complexité}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Synthèse des complexités. $N$ désigne le nombre total de bases et $\sigma\leq4$ l'alphabet ADN.}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}XX}
+\toprule
+Module & Temps & Espace auxiliaire\\
+\midrule
+Lecture FASTA & $O(N)$ & $O(N)$ pour les séquences chargées\\
+LCS & $O(nm)$ & $O(nm)$\\
+Needleman--Wunsch & $O(nm)$ & $O(nm)$\\
+Hirschberg & $O(nm)$ & $O(\min(n,m))$ pour les lignes DP, hors sortie\\
+Distances de $S$ espèces & $O(S^2nm)$ pour des longueurs comparables & $O(S^2)$ pour la matrice\\
+Kruskal sur graphe complet & $O(S^2\log S)$ & $O(S^2)$ pour les arêtes\\
+Assemblage glouton & $O(k^2L+k^2\log k)$ sous la borne de chevauchement & $O(k^2)$ pour le tas\\
+Huffman & $O(N+\sigma\log\sigma)$ & $O(N)$ pour le payload\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La construction de la matrice des distances est souvent la partie dominante de la phylogénie, car elle nécessite une comparaison alignée pour chaque paire d'espèces. Le tri des $O(S^2)$ arêtes et Kruskal viennent ensuite. Le MST final comporte exactement $S-1$ arêtes lorsque le graphe contient au moins un sommet.
+
+\section{Limites et pistes d'amélioration}
+
+\begin{itemize}
+  \item La p-distance est une mesure descriptive simple. Pour une étude biologique réelle, on pourrait appliquer un modèle d'évolution des substitutions et tenir compte des biais de composition.
+  \item Le MST fournit une structure de proximité non enracinée ; il ne remplace pas une inférence phylogénétique statistique avec estimation de support.
+  \item L'assemblage glouton est une heuristique et peut manquer le superstring globalement optimal. Les répétitions et les erreurs de séquençage nécessiteraient des filtres supplémentaires.
+  \item Huffman est sans perte, mais le gain dépend des fréquences. Un alphabet proche de l'uniforme n'offre pas de gain sur un codage fixe à deux bits par base.
+  \item Les benchmarks sont des mesures locales ; ils doivent être relancés sur la machine de défense pour comparer les temps absolus.
+\end{itemize}
+
+\section{Conclusion}
+
+Le projet fournit une chaîne complète d'analyse ADN : entrée FASTA, simulation, alignement, calcul de distances, phylogénie MST, assemblage de lectures et archivage Huffman. Needleman--Wunsch garantit le score optimal avec une matrice complète ; Hirschberg conserve ce même optimum tout en réduisant fortement la mémoire auxiliaire. Les tests confirment la cohérence des deux méthodes et des autres modules. Les résultats expérimentaux mettent surtout en évidence le compromis mémoire--temps au cœur de la spécification.
+
+\vspace{0.4cm}
+\textbf{Publication GitHub :} le dépôt public doit être créé par un membre du groupe. L'URL réelle du dépôt sera ajoutée au présent rapport après sa création, conformément aux consignes de remise. Les commandes de publication sont détaillées dans le fichier \texttt{GITHUB\_GUIDE.md}.
+
+\vspace{0.6cm}
+\begin{center}
+\rule{0.65\textwidth}{0.5pt}\\
+\textbf{Fin du rapport}
+\end{center}
+
+\end{document}

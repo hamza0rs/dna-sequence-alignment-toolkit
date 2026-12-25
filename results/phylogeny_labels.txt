@@ -1,0 +1,10 @@
+S01 = Species_01_rate_02pct
+S02 = Species_02_rate_05pct
+S03 = Species_03_rate_15pct
+S04 = Species_04_rate_02pct
+S05 = Species_05_rate_05pct
+S06 = Species_06_rate_15pct
+S07 = Species_07_rate_02pct
+S08 = Species_08_rate_05pct
+S09 = Species_09_rate_15pct
+S10 = Species_10_rate_02pct
